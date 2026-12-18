@@ -7,9 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="music.css">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=f7c82dfe93">
+<link rel="stylesheet" href="music.css?v=aeea1996db">
 </head>
 <body class="music-body">
 
@@ -91,6 +91,55 @@
 
 </div>
 
-<script src="music.js"></script>
+<template id="axolotl">
+  <svg viewBox="0 0 192 132" aria-hidden="true" class="axolotl">
+    <!-- Tail and translucent dorsal fin -->
+    <g class="tail">
+      <path fill="var(--fin)" d="M102 29l18-9v6l24-12v6l24-12v6l18-9v24l-84 42z"/>
+      <path fill="var(--side)" d="M108 38l24-12v6l24-12v6l18-9v6l12-6v6l-78 39z"/>
+      <path fill="var(--face)" d="M126 41l18-9v6l-18 9zm30-15 12-6v6l-12 6z"/>
+    </g>
+    <!-- Back, belly and side markings -->
+    <path fill="var(--top)" d="M30 48l54-27 48 24-54 27z"/>
+    <g transform="matrix(1 -.5 0 1 78 72)">
+      <path fill="var(--side)" d="M0 0h54v30H0z"/>
+      <path fill="var(--shadow)" d="M0 18h12v6h12V12h6v6h12v-6h6v6h6v12H0z"/>
+      <path fill="var(--face)" d="M6 6h6v6H6zm30 6h6v6h-6z"/>
+    </g>
+    <path fill="var(--face)" d="M54 60l54-27 6 3-54 27z"/>
+    <path fill="var(--fin)" d="M60 57l54-27V18l-18 9v-6L60 39z"/>
+    <!-- Paddling legs and toes -->
+    <g class="hind-leg">
+      <path fill="var(--face)" d="M114 75l6-3 30 15-6 3z"/>
+      <path fill="var(--fin)" d="M138 87l6-3 6 3 6-3 6 3-6 3 6 3-6 3-6-3-6 3-6-3 6-3z"/>
+    </g>
+    <g class="fore-leg">
+      <path fill="var(--face)" d="M84 90l6-3 18 21-6 3z"/>
+      <path fill="var(--fin)" d="M96 108l6-3 6 3 6-3 6 3-6 3 6 6-6 3-6-6-6 3-6-3 6-3z"/>
+    </g>
+    <!-- Box-shaped head, eyes and cheeks -->
+    <path fill="var(--top)" d="M12 57l24-12 48 24-24 12z"/>
+    <g transform="matrix(1 .5 0 1 12 57)">
+      <path fill="var(--face)" d="M0 0h48v30H0z"/>
+      <path fill="var(--side)" d="M0 18h6v6h6v6H0zm36 6h6v-6h6v12H36z"/>
+      <path fill="var(--fin)" d="M18 12h12v6H18z"/>
+      <path fill="#260e38" d="M0 12h6v6H0zm42 0h6v6h-6z"/>
+    </g>
+    <g transform="matrix(1 -.5 0 1 60 81)">
+      <path fill="var(--side)" d="M0 0h24v30H0z"/>
+      <path fill="var(--shadow)" d="M0 24h6v-6h6v6h6v-6h6v12H0z"/>
+      <path fill="#190c29" d="M0 12h6v6H0z"/>
+    </g>
+    <!-- External gills -->
+    <g class="gills">
+      <path fill="var(--gill)" d="M30 54l-6-3v-6l-6-3v-6l-6-3v-6l6 3v6l6 3v-6l6 3zM54 60l-6-3v-6l-6-3v-6l12 6v-6l6 3v12z"/>
+      <path fill="var(--tip)" d="M12 27v-6l6 3v6zm12 6v-6l6 3v6zm18 9v-6l6 3v6zm12 0v-6l6 3v6z"/>
+      <path fill="var(--gill)" d="M78 75l6-3v-6l6-3v-6l6-3v18l-6 3v6l-12 6zm0 12 12 6v6l6 3v6l-12-6v-6l-6-3z"/>
+      <path fill="var(--tip)" d="M90 57v-6l6-3v6zm6 9 6-3v6l-6 3zm0 36 6 3v6l-6-3zm-12 0 6 3v6l-6-3z"/>
+    </g>
+  </svg>
+</template>
+
+<script src="music.js?v=ea10086dde"></script>
 </body>
 </html>

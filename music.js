@@ -85,62 +85,29 @@ CAUSTICS.forEach(([top, left, w, h, dur]) => {
 });
 
 /* ---------- pixel axolotls ---------- */
-const AXOLOTL_ART = [
-  '.........g.g.g..........',
-  '........GGGGGGG.........',
-  '.........GGGGG..........',
-  '..........PPPPPPPPPP....',
-  '........PPPPPPPPPPPPPP..',
-  '..FFPPPPPPPPPPPPPEEPPPP.',
-  '.FFFPPPPPPPPPPPPWEEPPPPP',
-  'FFFFLLLLLLLLLLLLLLLLLPPD',
-  'FFFFLLLLLLLLLLLLLLLLLLDD',
-  '.FFFLLLLLLLLLLLLLLLLLD..',
-  '......PPP.....PPP.......',
-];
-// palette swap: pink, light blue, dark purple-blue
-const PINK = { P: '#f6b3d0', L: '#ffe0ee', F: '#eda3c6', D: '#c9749d', G: '#ff92c2', g: '#e56ba3' };
-const BLUE = { P: '#a8cdf2', L: '#dfeeff', F: '#93bde8', D: '#6a8fbd', G: '#8fc4ff', g: '#6b9ad9' };
-const PURPLE = { P: '#7b6cc7', L: '#a99fe6', F: '#6a5bb5', D: '#453a85', G: '#9686f0', g: '#6f5fc9' };
-const SHARED = {
-  E: '#2b1b22', W: '#ffffff',
-  S: '#b9c2c8', s: '#7d878e', i: '#4d5a62', A: '#58c8c0', '.': 'transparent',
-};
-const PAINT = { ...PINK, ...SHARED };
-// [pixelSize, bobDuration, palette, speed(px/sec)]
+// Each palette shades the same model, including the miniature in the bucket.
 const AXOLOTLS = [
-  ['9px', '3.2s', PINK, 42],
-  ['7px', '4.1s', BLUE, 55],
-  ['8px', '4.8s', PURPLE, 38],
+  { size: 202, bob: '3.2s', speed: 42, top: '#ffd5e6', face: '#e99ec0', side: '#c5789a', shadow: '#9f5478', fin: '#ad4771', gill: '#dc386c', tip: '#ff79a3' },
+  { size: 158, bob: '4.1s', speed: 55, top: '#e1faff', face: '#a5d3e2', side: '#79aabd', shadow: '#58829e', fin: '#5385ab', gill: '#e47a90', tip: '#ffb4c1' },
+  { size: 180, bob: '4.8s', speed: 38, top: '#bbbfff', face: '#888bca', side: '#585b93', shadow: '#3c416e', fin: '#403783', gill: '#aa5926', tip: '#ed9d38' },
 ];
-
+const SHARED = {
+  E: '#260e38', S: '#b9c2c8', s: '#7d878e', i: '#4d5a62', A: '#58c8c0', '.': 'transparent',
+};
 const swimLayer = document.querySelector('.swimmers');
 const swimmerPalettes = new Map();
 const critters = [];
-AXOLOTLS.forEach(([px, bob, pal, speed]) => {
-  const map = { ...pal, ...SHARED };
+const model = document.querySelector('#axolotl').content;
+AXOLOTLS.forEach(({ size, bob, speed, ...colors }, index) => {
   const swimmer = el('swimmer');
+  swimmer.style.setProperty('--size', size + 'px');
+  for (const [key, color] of Object.entries(colors)) swimmer.style.setProperty('--' + key, color);
   const bobber = el('bobber', { animationDuration: bob });
-  const sprite = el('sprite');
-  sprite.style.setProperty('--px', px);
-  AXOLOTL_ART.forEach((row) => row.split('').forEach((ch) => {
-    const cell = document.createElement('i');
-    cell.style.background = map[ch];
-    sprite.appendChild(cell);
-  }));
-  bobber.appendChild(sprite);
+  bobber.appendChild(model.cloneNode(true));
   swimmer.appendChild(bobber);
   swimLayer.appendChild(swimmer);
-  swimmerPalettes.set(swimmer, map);
-
-  const w = 24 * parseFloat(px);
-  const h = AXOLOTL_ART.length * parseFloat(px);
-  const x = Math.random() * 60;
-  const y = Math.random() * 60;
-  critters.push({
-    el: swimmer, w, h, speed,
-    x, y, targetX: x, targetY: y, facing: Math.random() < 0.5 ? -1 : 1,
-  });
+  swimmerPalettes.set(swimmer, { ...SHARED, P: colors.face, G: colors.gill });
+  critters.push({ el: swimmer, speed, facing: index === 1 ? -1 : 1 });
 });
 
 /* ---------- free-roaming swim: steer toward a random waypoint each
@@ -171,18 +138,25 @@ function resolveOverlaps(list) {
 }
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-{
-  const boundsW = swimLayer.clientWidth || 600;
-  const boundsH = swimLayer.clientHeight || 260;
-  critters.forEach((c) => pickWaypoint(c, boundsW, boundsH));
-  // settle initial placement apart before the first paint
-  for (let i = 0; i < 8; i++) resolveOverlaps(critters);
-  critters.forEach((c) => {
-    c.x = Math.min(Math.max(c.x, 0), Math.max(0, boundsW - c.w));
-    c.y = Math.min(Math.max(c.y, 0), Math.max(0, boundsH - c.h));
-    c.el.style.transform = `translate(${c.x}px, ${c.y}px) scaleX(${c.facing})`;
+// Spread out on first paint and recalculate bounds after rotation or resize.
+function placeSwimmers() {
+  const width = swimLayer.clientWidth;
+  const height = swimLayer.clientHeight;
+  critters.forEach((c, i) => {
+    c.w = c.el.offsetWidth;
+    c.h = c.el.offsetHeight;
+    c.x = (width - c.w) * [0.06, 0.52, 0.95][i];
+    c.y = (height - c.h) * [0.12, 0.88, 0.22][i];
+    pickWaypoint(c, width, height);
+    positionSwimmer(c);
   });
 }
+function positionSwimmer(c) {
+  // The artwork faces left at its natural orientation.
+  c.el.style.transform = `translate(${c.x}px, ${c.y}px) scaleX(${-c.facing})`;
+}
+placeSwimmers();
+window.addEventListener('resize', placeSwimmers);
 
 if (!reduceMotion) {
   let lastTime = null;
@@ -209,12 +183,12 @@ if (!reduceMotion) {
       if (Math.abs(vx) > 2) c.facing = vx < 0 ? -1 : 1;
     });
 
-    resolveOverlaps(critters);
+    resolveOverlaps(critters.filter(c => !c.el.style.visibility));
 
     critters.forEach((c) => {
       c.x = Math.min(Math.max(c.x, 0), Math.max(0, boundsW - c.w));
       c.y = Math.min(Math.max(c.y, 0), Math.max(0, boundsH - c.h));
-      c.el.style.transform = `translate(${c.x}px, ${c.y}px) scaleX(${c.facing})`;
+      positionSwimmer(c);
     });
 
     requestAnimationFrame(tick);
@@ -238,7 +212,7 @@ let caughtSwimmer = null;
 
 function paintBucket() {
   bucket.textContent = '';
-  const paint = (caught && caughtSwimmer) ? swimmerPalettes.get(caughtSwimmer) : PAINT;
+  const paint = (caught && caughtSwimmer) ? swimmerPalettes.get(caughtSwimmer) : SHARED;
   (caught ? BUCKET_FULL : BUCKET_EMPTY).forEach((row) => row.split('').forEach((ch) => {
     const cell = document.createElement('i');
     cell.style.background = paint[ch];
@@ -253,9 +227,9 @@ bucket.addEventListener('click', () => {
     // scoop up a random axolotl from the pool; it disappears while in the bucket
     const swimmers = Array.from(swimLayer.children);
     caughtSwimmer = swimmers[Math.floor(Math.random() * swimmers.length)];
-    if (caughtSwimmer) caughtSwimmer.style.display = 'none';
+    if (caughtSwimmer) caughtSwimmer.style.visibility = 'hidden';
   } else if (caughtSwimmer) {
-    caughtSwimmer.style.display = '';
+    caughtSwimmer.style.visibility = '';
     caughtSwimmer = null;
   }
   paintBucket();
