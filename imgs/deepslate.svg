@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="224" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <defs>
+    <g id="slab">
+      <path fill="#0c0c10" d="M0 0h16v16H0z"/>
+      <path fill="#1c1c23" d="M1 0h8v3H8v1H0V2h1zm9 1h6v4h-6zM0 6h4V5h7v3H9v1H0zm12 0h4v4h-5V8h1zM2 10h7v3H7v1H1v-3h1zm8 1h6v4h-6z"/>
+      <path fill="#262731" d="M2 0h5v1H2zM0 2h4v1H0zm10 0h3V1h3v2h-6zM4 5h4v1H4zM1 6h2v1H1zm12 0h3v2h-3zM2 10h5v1H2zm9 1h4v1h-4z"/>
+      <path fill="#121217" d="M4 3h3v1H4zm9 1h3v1h-3zM0 8h5V7h2v2H0zm3 4h2v1H3zm7 1h2v1h3v1h-5zM7 14h2v2H7z"/>
+    </g>
+  </defs>
+  <use href="#slab"/>
+  <use href="#slab" transform="translate(32 0) scale(-1 1)" opacity=".8"/>
+  <use href="#slab" transform="translate(0 32) scale(1 -1)" opacity=".75"/>
+  <use href="#slab" x="16" y="16"/>
+</svg>

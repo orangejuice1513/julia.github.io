@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=f7c82dfe93" />
+  <link rel="stylesheet" href="style.css?v=5065325e08" />
+  <link rel="stylesheet" href="contact.css?v=9f07e1fdcf" />
 </head>
 <body>
 
@@ -25,11 +26,54 @@
   <!-- Contact -->
   <main class="page">
     <div class="contact-page">
-      <div class="contact-bg-img"></div>
+      <div class="cavern" aria-hidden="true">
+        <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <image id="cave" href="imgs/sulfur-cave.png" width="1920" height="1080"/>
+            <!-- Separate the two foreground cubes from the supplied scene. -->
+            <clipPath id="large-cube">
+              <path d="M970 730L1107 717 1173 750 1172 906 1026 923 970 879Z"/>
+            </clipPath>
+            <clipPath id="small-cube">
+              <path d="M804 903L818 875 901 882 901 961 893 993 803 989Z"/>
+            </clipPath>
+            <filter id="feather" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="9"/>
+            </filter>
+            <mask id="ground" maskUnits="userSpaceOnUse" x="700" y="600" width="600" height="480">
+              <path fill="white" filter="url(#feather)"
+                    d="M757 885L953 810 946 697 1118 689 1211 737 1211 936 1021 959 911 1028 770 1010Z"/>
+            </mask>
+            <radialGradient id="shade">
+              <stop stop-color="#110600" stop-opacity=".87"/>
+              <stop offset="1" stop-color="#110600" stop-opacity="0"/>
+            </radialGradient>
+            <g id="dust" fill="#ffd55d">
+              <path d="M-105 -16h11v11h-11zM-119 -37h6v6h-6zM79 -21h9v9h-9zM98 -38h6v6h-6z"/>
+              <path fill="#e69a21" d="M-76 -29h7v7h-7zM60 -9h14v14H60zM120 -14h7v7h-7z"/>
+            </g>
+          </defs>
+          <use href="#cave"/>
+          <!-- Continue the neighboring floor behind the jumping cubes. -->
+          <g mask="url(#ground)">
+            <use href="#cave" transform="translate(-455 -34)"/>
+          </g>
+          <g class="jumper large">
+            <ellipse class="shadow" cx="1070" cy="904" rx="153" ry="45" fill="url(#shade)"/>
+            <use class="cube" href="#cave" clip-path="url(#large-cube)"/>
+            <g transform="translate(1070 916)"><use class="dust" href="#dust"/></g>
+          </g>
+          <g class="jumper small">
+            <ellipse class="shadow" cx="850" cy="989" rx="80" ry="24" fill="url(#shade)"/>
+            <use class="cube" href="#cave" clip-path="url(#small-cube)"/>
+            <g transform="translate(850 990) scale(.62)"><use class="dust" href="#dust"/></g>
+          </g>
+        </svg>
+      </div>
 
       <!-- Left: contact info -->
       <div class="contact-left">
-        <p class="contact-title">CONTACT</p>
+        <h1 class="contact-title">CONTACT</h1>
 
         <div class="contact-links">
 
@@ -56,11 +100,6 @@
           </a>
 
         </div>
-      </div>
-
-      <!-- Right: empty decorative panel -->
-      <div class="contact-right">
-        <div class="contact-divider"></div>
       </div>
 
     </div>

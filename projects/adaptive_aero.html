@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../style.css?v=f7c82dfe93" />
+  <link rel="stylesheet" href="../style.css?v=5065325e08" />
   <script>
     MathJax = {
       tex: {
@@ -120,6 +120,7 @@
         <section class="project-section" id="description">
           <p class="project-section-label">Project Description</p>
           <div class="project-section-body">
+            <img class="project-detail-img" src="../imgs/adaptive_aero_cover.png" alt="Simulated flight over the checkered PyBullet ground plane" />
             <p>First-Person-View (FPV) drones pull 5G turns and vibrate violently. Standard flight filters like the Unscented Kalman Filter use static noise assumptions that break down in these conditions. If it is tuned for a smooth hover, it becomes overconfident during aggressive racing, but if it is tuned for racing, it ignores perfectly good sensor data during calm flight.</p>
 
             <p>The root cause is <em>heteroscedasticity</em>: the noise injected into the accelerometer and gyroscope signals is not constant. Motor RPM-induced structural vibrations scale with rotor kinetic energy ($\propto \Omega^2$), while MEMS sensor nonlinearity amplifies errors under high G-loading.</p>
