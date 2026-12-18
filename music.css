@@ -3,7 +3,6 @@
    Palette
      ink          #0d120f  page top
      ink-2        #121410  page mid
-     water-deep   #0e5044  page bottom (behind pool)
      pink         #f2b8d4  title, Spotify tag
      blossom      #f7a7c8 / #ffd3e4
      moss         #9fc79a  Study heading, YouTube tag
@@ -23,7 +22,7 @@
   overflow: hidden;
   color: #f0ece6;
   font-family: -apple-system, Helvetica, Arial, sans-serif;
-  background: linear-gradient(180deg, #0d120f 0%, #121410 45%, #0e5044 100%);
+  background: linear-gradient(180deg, #0d120f, #121410 45%, #111b15 75%);
 }
 
 /* nav overlays the blossom canopy */
@@ -164,7 +163,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 48px;
-  margin-bottom: 90px;
+  margin-bottom: 48px;
 }
 .column-head { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
 .column-title {
@@ -210,73 +209,57 @@
 .tag.yt { color: #9fc79a; background: rgba(60, 96, 58, .35); }
 .tag.sp { color: #f2b8d4; background: rgba(120, 60, 88, .3); }
 
-/* ---------- pool ---------- */
+/* Keep the waterline at the same height as the cave crops on narrow screens. */
 .pool {
-  width: 100%;
   position: relative;
-  z-index: 2;
-  flex: 1 0 340px;
-  min-height: 340px;
-  margin-top: 30px;
-}
-.water {
-  position: absolute;
-  top: 0; left: -6%;
-  width: 112%; height: 100%;
+  width: 100%;
+  flex: none;
+  height: max(460px, 40vw);
+  isolation: isolate;
   overflow: hidden;
-  /* irregular shoreline — organic outline instead of a rounded rectangle */
-  clip-path: polygon(
-    0% 26%, 4% 17%, 9% 22%, 15% 11%, 21% 19%, 27% 9%, 34% 16%,
-    41% 6%, 48% 14%, 55% 5%, 63% 13%, 71% 7%, 79% 17%, 87% 9%,
-    94% 15%, 100% 8%, 100% 100%, 0% 100%
-  );
-  background: linear-gradient(180deg,
-      rgba(168, 238, 190, .34) 0%,
-      rgba(92, 200, 160, .44) 20%,
-      rgba(38, 148, 118, .58) 50%,
-      rgba(14, 80, 62, .8) 100%);
+  background: url("imgs/music/lush-pool.webp") 30% center / cover no-repeat;
+  mask-image: linear-gradient(transparent, black 18%);
 }
-.shore { position: absolute; border-radius: 50%; }
-.shore-a { top: -40px; left: 8%;  width: 38%; height: 130px; background: rgba(150, 225, 180, .30); }
-.shore-b { top: -26px; right: 4%; width: 30%; height: 100px; background: rgba(130, 215, 170, .26); }
-
-.wave { position: absolute; left: 0; width: 160%; border-radius: 50%; }
-.wave-1 { top: -14px; height: 34px; background: rgba(205, 255, 215, .32); filter: blur(3px); animation: wave  9s linear infinite; }
-.wave-2 { top:   6px; height: 26px; background: rgba(175, 245, 200, .20); filter: blur(3px); animation: wave 13s linear infinite reverse; }
-.wave-3 { top:  34px; height: 20px; background: rgba(140, 230, 185, .14); filter: blur(4px); animation: wave 17s linear infinite; }
-@keyframes wave { 0% { transform: translateX(-25%); } 100% { transform: translateX(0); } }
-
+.swimmers {
+  position: absolute;
+  inset: 52% 4% 3%;
+  pointer-events: none;
+}
+.caustics {
+  position: absolute;
+  inset: 56% 0 0;
+  pointer-events: none;
+}
 .caustic {
   position: absolute;
-  border-radius: 50%;
-  background: rgba(230, 255, 230, .45);
-  filter: blur(2px);
+  opacity: .12;
+  background: #8bdaef;
   animation: shimmer ease-in-out infinite;
 }
 @keyframes shimmer {
-  0%,100% { opacity: .25; transform: translateX(0) scaleX(1); }
-  50%     { opacity: .6;  transform: translateX(16px) scaleX(1.15); }
+  0%, 100% { opacity: .05; transform: translateX(-6px) scaleX(.45); }
+  50% { opacity: .35; transform: translateX(8px); }
 }
-
-/* pixel axolotls swimming across the pool */
-.swimmers {
-  position: absolute;
-  top: 40px; left: 0;
-  width: 100%; height: 260px;
-  pointer-events: none;
+@media (max-width: 700px) {
+  .pool { height: 510px; }
+  .swimmers { inset: 45% 2% 6%; }
 }
 .swimmer {
   position: absolute;
   top: 0; left: 0;
-  width: min(var(--size), 39vw);
+  width: min(var(--size), 23vw);
   will-change: transform;
+}
+@media (max-width: 700px) {
+  .swimmer { width: min(var(--size), 34vw); }
 }
 .swimmer .bobber { animation: bob ease-in-out infinite; }
 .axolotl {
   display: block;
   width: 100%;
   overflow: visible;
-  filter: drop-shadow(0 7px 6px #00282350);
+  filter: drop-shadow(0 12px 4px #07263255);
+  opacity: .9;
 }
 .axolotl .tail { transform-origin: 108px 38px; animation: paddle 1.6s ease-in-out infinite alternate; }
 .axolotl .fore-leg { transform-origin: 87px 89px; animation: paddle 1.6s ease-in-out infinite alternate-reverse; }

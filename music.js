@@ -71,18 +71,17 @@ VINES.forEach(([left, count, sway], index) => {
 });
 
 /* ---------- pool caustics ---------- */
-const CAUSTICS = [
-  ['70px', '10%', '90px', '5px', '5s'], ['120px', '26%', '60px', '4px', '6.5s'],
-  ['95px', '48%', '110px', '5px', '7s'], ['165px', '18%', '70px', '4px', '5.8s'],
-  ['140px', '66%', '95px', '5px', '6.2s'], ['205px', '40%', '80px', '4px', '7.4s'],
-  ['190px', '78%', '65px', '4px', '5.4s'],
-];
 const causticLayer = document.querySelector('.caustics');
-CAUSTICS.forEach(([top, left, w, h, dur]) => {
+for (let i = 0; i < 22; i++) {
   causticLayer.appendChild(el('caustic', {
-    top, left, width: w, height: h, animationDuration: dur,
+    top: (i * 37 % 97) + '%',
+    left: (i * 17 % 99) + '%',
+    width: (16 + i % 5 * 6) + 'px',
+    height: (2 + i % 3) + 'px',
+    animationDuration: (3 + i % 4) + 's',
+    animationDelay: -i * .7 + 's',
   }));
-});
+}
 
 /* ---------- pixel axolotls ---------- */
 // Each palette shades the same model, including the miniature in the bucket.
