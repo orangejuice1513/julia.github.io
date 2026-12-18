@@ -4,7 +4,7 @@
      ink          #0d120f  page top
      ink-2        #121410  page mid
      water-deep   #0e5044  page bottom (behind pool)
-     pink         #f2b8d4  title, Spotify tag, record label
+     pink         #f2b8d4  title, Spotify tag
      blossom      #f7a7c8 / #ffd3e4
      moss         #9fc79a  Study heading, YouTube tag
      glowberry    #f0a93c
@@ -28,7 +28,7 @@
 
 /* nav overlays the blossom canopy */
 .music-body > nav {
-  background: transparent;
+  background: linear-gradient(#0d120fcc, #0d120f88 75%, transparent);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -80,23 +80,31 @@
 .vine {
   position: absolute;
   top: 0;
-  width: 14px;
+  width: 100px;
+  margin-left: -50px;
   transform-origin: top center;
   animation: sway ease-in-out infinite;
-  pointer-events: none;
 }
-.vine .stem {
-  position: absolute; top: 0; left: 6px;
-  width: 2px; height: 100%;
-  background: linear-gradient(180deg, #4a6f3f, #2d4a2a);
-}
-.vine .leaf { position: absolute; height: 5px; border-radius: 1px; }
 .vine .berry {
-  position: absolute; left: 3px;
-  width: 9px; height: 9px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffe6a8, #f0a93c 60%, #c9701a);
-  box-shadow: 0 0 16px 5px rgba(255, 180, 80, .45);
-  animation: flicker ease-in-out infinite;
+  height: 155px;
+  background: url("imgs/music/glowberries.png") center / contain no-repeat;
+  image-rendering: pixelated;
+  animation: flicker 4s ease-in-out infinite;
+}
+.vine .berry + .berry { margin-top: -51px; }
+.vine .berry::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: radial-gradient(ellipse 44px 50px at 50% 33%, #ffac2840, transparent);
+}
+@media (max-width: 700px) {
+  .vine:not(:first-child, :nth-child(3), :nth-child(7), :last-child) { display: none; }
+  .vine { scale: .7; }
+  .music-body > nav { justify-content: center; gap: 1rem; padding: 0 .6rem; background: #0d120f99; }
+  .music-body .nav-links { gap: .8rem; }
+  .music-body .nav-links a { color: #fff; font-size: .64rem; letter-spacing: .06em; }
+  .music-body .nav-logo { font-size: .65rem; letter-spacing: .1em; }
 }
 @keyframes sway    { 0%,100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
 @keyframes flicker { 0%,100% { opacity: .8; }               50% { opacity: 1; } }
@@ -119,92 +127,44 @@
   margin-bottom: 96px;
 }
 
-/* ---------- turntable (3D tilt) ---------- */
-.turntable-stage {
-  flex-shrink: 0;
-  width: 300px; height: 280px;
-  perspective: 900px;
-  display: flex; align-items: center; justify-content: center;
-}
-.turntable {
+/* ---------- jukebox ---------- */
+.jukebox {
   position: relative;
-  width: 260px; height: 260px;
-  transform-style: preserve-3d;
-  transform: rotateX(52deg) rotateZ(-10deg);
+  width: min(300px, 62vw);
+  background: radial-gradient(ellipse at 50% 45%, #ed9a3933, transparent 70%);
 }
-.deck {
-  position: absolute; inset: 0;
-  padding: 22px;
-  background: linear-gradient(150deg, #332b28, #221c1a);
-  border-radius: 14px;
-  transform-style: preserve-3d;
-  box-shadow:
-    0 6px 0 #1b1614, 0 12px 0 #151110, 0 18px 0 #100d0c,
-    0 26px 34px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
+.jukebox::before {
+  content: "";
+  position: absolute;
+  inset: 76% 3% -4%;
+  background: radial-gradient(ellipse, #000c, transparent 70%);
 }
-.knob {
-  position: absolute; bottom: 14px; left: 16px;
-  width: 22px; height: 22px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #8fd4a8, #3f7d59);
-  transform: translateZ(10px);
-  box-shadow: 0 4px 6px rgba(0,0,0,.4);
+.jukebox img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  /* Follow the six edges just inside the source PNG's white margin. */
+  clip-path: polygon(50% 1%, 94% 23%, 94% 77%, 50% 99%, 6% 77%, 6% 23%);
 }
-.pivot {
-  position: absolute; top: -7px; left: -5px;
-  width: 16px; height: 16px; border-radius: 50%;
-  background: linear-gradient(140deg, #e6e1dc, #948e88);
-}
-.record {
-  position: relative;
-  width: 100%; height: 100%;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, #2a2522 0 3px, #151211 4px 9px);
-  animation: spin 8s linear infinite;
-  box-shadow: 0 0 0 2px #1a1614, 0 6px 12px rgba(0,0,0,.5);
-}
-.label {
-  position: absolute; top: 50%; left: 50%;
-  width: 64px; height: 64px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffd6e8, #f2b8d4 60%, #dd9bbc);
-  transform: translate(-50%, -50%);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 2px 5px rgba(0,0,0,.35);
-}
-.spindle { width: 8px; height: 8px; border-radius: 50%; background: #151211; }
-.tonearm {
-  position: absolute; top: 14px; right: 2px;
-  width: 6px; height: 104px;
-  background: linear-gradient(90deg, #d8d3ce, #8a8580);
-  border-radius: 3px;
-  transform-origin: top center;
-  transform: rotate(26deg) translateZ(14px);
-  box-shadow: 0 6px 8px rgba(0,0,0,.45);
-}
-.headshell {
-  position: absolute; bottom: -4px; left: -3px;
-  width: 12px; height: 10px;
-  background: #f2b8d4;
-  border-radius: 2px;
-}
-@keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 
 /* ---------- title ---------- */
+@font-face {
+  font-family: "Music Sign";
+  src: url("imgs/music/music-sign.woff") format("woff");
+  font-display: swap;
+  unicode-range: U+0043, U+0049, U+004D, U+0053, U+0055;
+}
 .title {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: .86;
-  font-size: min(16vw, 120px);
-  font-weight: 700;
-  letter-spacing: -.02em;
-  text-transform: uppercase;
+  font: 400 clamp(70px, 12vw, 140px)/1 "Music Sign", monospace;
+  color: #f2b8d4;
+  text-shadow: .06em .06em #713e57;
 }
-.title-solid   { color: #f2b8d4; }
-.title-outline {
-  color: transparent;
-  -webkit-text-stroke: 2px #f2b8d4;
-  margin-left: .55em;
+@media (max-width: 800px) {
+  .hero { justify-content: center; gap: 1rem; margin-bottom: 4rem; }
+  .title { font-size: min(27vw, 110px); }
+  .lists { grid-template-columns: 1fr; }
 }
 
 /* ---------- link columns ---------- */
@@ -308,14 +268,14 @@
 /* pixel axolotls swimming across the pool */
 .swimmers {
   position: absolute;
-  top: 120px; left: 0;
-  width: 100%; height: 150px;
+  top: 40px; left: 0;
+  width: 100%; height: 260px;
   pointer-events: none;
 }
 .swimmer {
   position: absolute;
-  left: 0;
-  animation: swim linear infinite backwards;
+  top: 0; left: 0;
+  will-change: transform;
 }
 .swimmer .bobber { animation: bob ease-in-out infinite; }
 .swimmer .sprite {
@@ -326,13 +286,6 @@
 }
 .swimmer .sprite i { display: block; width: var(--px); height: var(--px); }
 @keyframes bob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-@keyframes swim {
-  0%   { transform: translateX(-18vw) scaleX(1); }
-  48%  { transform: translateX(70vw) scaleX(1); }
-  50%  { transform: translateX(70vw) scaleX(-1); }
-  98%  { transform: translateX(-18vw) scaleX(-1); }
-  100% { transform: translateX(-18vw) scaleX(1); }
-}
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; }
@@ -360,13 +313,3 @@
   transform: scale(1.05);
 }
 .bucket i { display: block; width: 6px; height: 6px; }
-.bucket-label {
-  position: absolute;
-  width: 1px; height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}

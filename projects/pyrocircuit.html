@@ -20,12 +20,30 @@
       color: var(--text);
       margin: 0 0 1rem 0;
     }
-    .iteration-img {
-      width: 100%;
-      border: 1px solid var(--border);
+    .project-content { min-width: 0; }
+    .visual {
       display: block;
-      margin-bottom: 1.25rem;
+      border: 1px solid var(--border);
+      background: #131218;
+      cursor: zoom-in;
+      margin: .75rem auto 1.25rem;
     }
+    .visual:is(:hover, :focus-visible) { border-color: #ae81ff; }
+    .visual img, .visual svg { display: block; width: 100%; height: auto; overflow: hidden; }
+    .iteration { scroll-margin-top: 6rem; }
+    .design-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .design-links a {
+      color: #dcc8ff;
+      font-size: .82rem;
+      border: 1px solid var(--border);
+      padding: .25rem .75rem;
+      text-decoration: none;
+    }
+    .design-links a:hover { border-color: #ae81ff; }
+    .test-item .visual { margin: 0; }
+    .iteration .source { color: var(--text-muted); font-size: .8rem; }
+    .iteration .source a { color: #81eeff; }
+    .iteration .source a:hover { text-decoration: underline; }
 
     /* Collapsible test section */
     details.test-details {
@@ -93,19 +111,6 @@
       margin-bottom: 0.75rem;
     }
     .test-item .pass.ok { color: #4caf50; border-color: #4caf50; }
-    .test-item .pass.wip { color: var(--text-muted); border-color: var(--border); }
-    .test-imgs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 0.5rem;
-    }
-    .test-imgs img {
-      border: 1px solid var(--border);
-      width: calc(50% - 0.375rem);
-      min-width: 180px;
-    }
-
     /* PDF link blocks */
     .pdf-links {
       display: flex;
@@ -133,15 +138,20 @@
       font-size: 1rem;
       line-height: 1;
     }
-    .wip-note {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      font-style: italic;
-      margin-top: 0;
-    }
   </style>
 </head>
 <body>
+  <!-- Map LTspice gray, black and blue to Witch Hazel background, labels and wires. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="witch-hazel" color-interpolation-filters="sRGB">
+        <feColorMatrix values="-.749 0 .176 0 .506
+                                -.718 0 -.427 0 .933
+                               -1.203 0 0 0 1
+                                0 0 0 1 0"/>
+      </filter>
+    </defs>
+  </svg>
 
   <nav>
     <span class="nav-logo">Julia Jiang</span>
@@ -160,6 +170,8 @@
         <nav class="sidebar-nav">
           <a href="#description"  class="sidebar-nav-item" data-section="description"><span>Project Description</span></a>
           <a href="#pyrocircuit"  class="sidebar-nav-item" data-section="pyrocircuit"><span>Pyrocircuit</span></a>
+          <a href="#iterations" class="sidebar-nav-item" data-section="iterations"><span>Design iterations</span></a>
+          <a href="#testbenches" class="sidebar-nav-item" data-section="testbenches"><span>Final testbenches</span></a>
         </nav>
       </aside>
 
@@ -190,7 +202,6 @@
                 <span class="pdf-icon">&#128196;</span> Final Design Testbenches
               </a>
             </div>
-            <p class="wip-note">This website page is a work in progress — check pdfs for design iterations and testing.</p>
           </div>
         </section>
 
@@ -201,8 +212,9 @@
 
             <p>The pyrocircuit takes a digital input signal from the MCU on the flight computer in order to light an e-match and deploy the main and drogue parachutes.</p>
 
-            <p>I experimented with an analog pyrocircuit using an NMOS switch, which allows the required 1 A current to flow through the e-match when the MCU pin goes high. I iterated through multiple designs, each with their own merits: least component count, single-fault tolerant, and double-fault tolerant. All designs include a voltage divider that senses when the IGNITE signal is sent and whether the e-match is connected.</p>
-
+            <p>I used LTspice to compare seven versions of the circuit. The hardest part was getting the flight computer to tell whether an e-match was connected without exposing a sense pin to the full battery voltage.</p>
+            <details class="test-details">
+              <summary>Design requirements <span class="arrow">→</span></summary>
             <!-- Requirements -->
             <ul style="margin:1.5rem 0; padding-left:0; list-style:none; font-size:0.88rem; line-height:1.8;">
               <li><strong>2.0</strong> The system shall require a physical arming switch to be in the "ARM" position to enable pyro channel outputs.</li>
@@ -234,293 +246,220 @@
               <li><strong>Battery Sag:</strong> Voltage droop causing MCU reset or gate-driver undefined states must keep MOSFET current &lt; 0.3 A.</li>
             </ul>
 
-            <!-- ── Design 1 ── -->
-            <div class="iteration">
-              <h3>Design 1</h3>
-              <p>Basic NMOS switch with PMOS high-side driver. Features sensing for the arming rail via a voltage divider (R8/R9). Problem: e-match continuity sense R7 doesn't work because the current just flows through the fuse instead.</p>
-              <img src="../imgs/pyro/design1/schematic.png" alt="Pyrocircuit Design 1 schematic" class="iteration-img" />
+            </details>
+          </div>
+        </section>
+
+        <section class="project-section" id="iterations">
+          <h2 class="project-section-label">Design iterations</h2>
+          <div class="project-section-body">
+            <p>Open any schematic or plot to see the original image from my notes. The first five schematics use my KiCad Witch Hazel colors. The plots keep their original LTspice trace colors.</p>
+            <div class="design-links">
+              <a href="#design-1">Design 1</a>
+              <a href="#design-2">Design 2</a>
+              <a href="#design-3">Design 3</a>
+              <a href="#design-4">Design 4</a>
+              <a href="#design-5">Design 5</a>
+              <a href="#design-6">Design 6</a>
+              <a href="#design-7">Design 7</a>
+            </div>
+            <article class="iteration" id="design-1">
+              <h3>Design 1 — Armed rail sensing</h3>
+              <p>I could sense the armed rail, but R7 couldn’t tell me whether the e-match was connected. Current flowed through the fuse instead.</p>
+              <a class="visual" href="../imgs/pyro/design1/schematic.png" target="_blank" rel="noopener" aria-label="Open original Design 1 schematic in a new tab"><svg viewBox="15 50 840 690" aria-hidden="true"><image href="../imgs/pyro/design1/schematic.png" width="887" height="744" filter="url(#witch-hazel)"/></svg></a>
               <details class="test-details">
-                <summary>View Tests <span class="arrow">→</span></summary>
+                <summary>LTspice plots (2) <span class="arrow">→</span></summary>
                 <ul class="test-list">
                   <li class="test-item">
-                    <p>DC sweep ignite voltage with battery on.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design1/test-sweep-ignite-battery-on.png" alt="DC sweep ignite with battery on" />
-                    </div>
+                    <p>IGNITE sweep with the battery on. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design1/sweep.png" target="_blank" rel="noopener" aria-label="Open original sweep plot in a new tab"><img src="../imgs/pyro/design1/sweep.png" width="1600" height="339" loading="lazy" alt="" /></a>
                   </li>
                   <li class="test-item">
-                    <p>Check if ignite goes high but battery is off — pyro doesn't fire.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design1/test-ignite-hi-battery-off.png" alt="Ignite high battery off waveform" />
-                    </div>
+                    <p>IGNITE high with the battery off. The e-match stayed off. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design1/battery-off.png" target="_blank" rel="noopener" aria-label="Open original battery off plot in a new tab"><img src="../imgs/pyro/design1/battery-off.png" width="1600" height="339" loading="lazy" alt="" /></a>
                   </li>
                 </ul>
               </details>
-            </div>
+            </article>
 
-            <!-- ── Design 2 ── -->
-            <div class="iteration">
-              <h3>Design 2 — Changed NMOS to AO400A</h3>
-              <p>Changed the NMOS to AO400A because the original had too high of a threshold voltage compared to VOL and VOH for the MCU ignite pin.</p>
-              <img src="../imgs/pyro/design2/schematic.png" alt="Pyrocircuit Design 2 schematic" class="iteration-img" />
+            <article class="iteration" id="design-2">
+              <h3>Design 2 — Changing the NMOS</h3>
+              <p>The original NMOS threshold was too high for the MCU’s output levels. I switched to the AO400A and repeated the sweep.</p>
+              <a class="visual" href="../imgs/pyro/design2/battery-sag.png" target="_blank" rel="noopener" aria-label="Open original Design 2 schematic in a new tab"><svg viewBox="635 400 405 328" aria-hidden="true"><image href="../imgs/pyro/design2/battery-sag.png" width="1600" height="732" filter="url(#witch-hazel)"/></svg></a>
               <details class="test-details">
-                <summary>View Tests <span class="arrow">→</span></summary>
+                <summary>LTspice plots (2) <span class="arrow">→</span></summary>
                 <ul class="test-list">
                   <li class="test-item">
-                    <p>DC sweep ignite with battery on.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design2/test-sweep-ignite-battery-on.png" alt="DC sweep ignite with battery on" />
-                    </div>
+                    <p>IGNITE sweep with the battery on. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design2/sweep.png" target="_blank" rel="noopener" aria-label="Open original sweep plot in a new tab"><img src="../imgs/pyro/design2/sweep.png" width="1600" height="339" loading="lazy" alt="" /></a>
                   </li>
                   <li class="test-item">
-                    <p>Pyro still fires if battery sags to 9 V at minimum ignite signal.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design2/test-battery-sag-9v.png" alt="Battery sag to 9V test" />
-                    </div>
+                    <p>Battery sag to 9 V at the minimum high input. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design2/battery-sag.png" target="_blank" rel="noopener" aria-label="Open original battery sag plot in a new tab"><svg viewBox="0 0 1600 352" aria-hidden="true"><image href="../imgs/pyro/design2/battery-sag.png" width="1600" height="732"/></svg></a>
                   </li>
                 </ul>
               </details>
-            </div>
+            </article>
 
-            <!-- ── Design 3 ── -->
-            <div class="iteration">
-              <h3>Design 3 — Removed E-match Continuity Sensing</h3>
-              <p>Removed R7 to eliminate the non-functional e-match continuity sensing. Simplified the circuit while keeping the core NMOS/PMOS switching topology.</p>
-              <img src="../imgs/pyro/design3/schematic-and-test.png" alt="Pyrocircuit Design 3 schematic and test" class="iteration-img" />
+            <article class="iteration" id="design-3">
+              <h3>Design 3 — Removing R7</h3>
+              <p>I removed R7 and tested the switching circuit without continuity sensing.</p>
+              <a class="visual" href="../imgs/pyro/design3/sweep.png" target="_blank" rel="noopener" aria-label="Open original Design 3 schematic in a new tab"><svg viewBox="830 80 675 595" aria-hidden="true"><image href="../imgs/pyro/design3/sweep.png" width="1600" height="762" filter="url(#witch-hazel)"/></svg></a>
               <details class="test-details">
-                <summary>View Tests <span class="arrow">→</span></summary>
+                <summary>LTspice plots (2) <span class="arrow">→</span></summary>
                 <ul class="test-list">
                   <li class="test-item">
-                    <p>DC sweep ignite with battery on.</p>
-                    <span class="pass ok">Pass</span>
+                    <p>DC sweep with the battery on. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design3/sweep.png" target="_blank" rel="noopener" aria-label="Open original sweep plot in a new tab"><svg viewBox="0 37 799 719" aria-hidden="true"><image href="../imgs/pyro/design3/sweep.png" width="1600" height="762"/></svg></a>
                   </li>
                   <li class="test-item">
-                    <p>DC sweep ignite at lowest thresholds and highest battery voltage.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design3/test-lowest-thresh-highest-batt.png" alt="Lowest thresholds highest battery test" />
-                    </div>
+                    <p>Lowest thresholds and highest battery voltage. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design3/low-thresholds.png" target="_blank" rel="noopener" aria-label="Open original low thresholds plot in a new tab"><svg viewBox="0 41 800 718" aria-hidden="true"><image href="../imgs/pyro/design3/low-thresholds.png" width="1600" height="767"/></svg></a>
                   </li>
                 </ul>
               </details>
-            </div>
+            </article>
 
-            <!-- ── Design 4 ── -->
-            <div class="iteration">
-              <h3>Design 4 — Added E-match Continuity Sensing (Voltage Divider Across PMOS)</h3>
-              <p>Re-added e-match continuity sensing using a voltage divider across the PMOS. Problem: after firing the e-match, the sensing pin would go to 12 V and the limit for the MCU pin is 4 V.</p>
-              <img src="../imgs/pyro/design4/schematic-and-test-lowest-thresh.png" alt="Pyrocircuit Design 4 schematic and test" class="iteration-img" />
+            <article class="iteration" id="design-4">
+              <h3>Design 4 — A divider across the PMOS</h3>
+              <p>The switching tests passed, but after the e-match fired the sense pin could reach 12 V. Its limit was 4 V.</p>
+              <a class="visual" href="../imgs/pyro/design4/low-thresholds.png" target="_blank" rel="noopener" aria-label="Open original Design 4 schematic in a new tab"><svg viewBox="820 92 680 595" aria-hidden="true"><image href="../imgs/pyro/design4/low-thresholds.png" width="1600" height="764" filter="url(#witch-hazel)"/></svg></a>
               <details class="test-details">
-                <summary>View Tests <span class="arrow">→</span></summary>
+                <summary>LTspice plots (4) <span class="arrow">→</span></summary>
                 <ul class="test-list">
                   <li class="test-item">
-                    <p>DC sweep ignite at lowest thresholds and highest battery voltage + sense_e.</p>
-                    <span class="pass ok">Pass</span>
+                    <p>Lowest thresholds and highest battery voltage. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design4/low-thresholds.png" target="_blank" rel="noopener" aria-label="Open original low thresholds plot in a new tab"><svg viewBox="0 40 787 723" aria-hidden="true"><image href="../imgs/pyro/design4/low-thresholds.png" width="1600" height="764"/></svg></a>
                   </li>
                   <li class="test-item">
-                    <p>NMOS V<sub>th</sub> = 0.65 V, PMOS V<sub>th</sub> = −3 V, battery = 9 V.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design4/test-nmos065-pmos3-batt9v.png" alt="NMOS 0.65V PMOS -3V battery 9V test" />
-                    </div>
+                    <p>Highest thresholds and lowest battery voltage. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design4/high-thresholds.png" target="_blank" rel="noopener" aria-label="Open original high thresholds plot in a new tab"><svg viewBox="0 35 801 718" aria-hidden="true"><image href="../imgs/pyro/design4/high-thresholds.png" width="1600" height="764"/></svg></a>
                   </li>
                   <li class="test-item">
-                    <p>NMOS V<sub>th</sub> = 1.45 V, PMOS V<sub>th</sub> = −1 V, battery = 12 V.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design4/test-nmos145-pmos01-batt12v.png" alt="NMOS 1.45V PMOS -1V battery 12V test" />
-                    </div>
+                    <p>12 V battery with a 0.65 V NMOS threshold and a −3 V PMOS threshold.</p>
+                    <a class="visual" href="../imgs/pyro/design4/mixed-a.png" target="_blank" rel="noopener" aria-label="Open original mixed a plot in a new tab"><svg viewBox="0 40 801 717" aria-hidden="true"><image href="../imgs/pyro/design4/mixed-a.png" width="1600" height="767"/></svg></a>
+                  </li>
+                  <li class="test-item">
+                    <p>12 V battery with a 1.45 V NMOS threshold and a −1 V PMOS threshold.</p>
+                    <a class="visual" href="../imgs/pyro/design4/mixed-b.png" target="_blank" rel="noopener" aria-label="Open original mixed b plot in a new tab"><svg viewBox="0 40 801 718" aria-hidden="true"><image href="../imgs/pyro/design4/mixed-b.png" width="1600" height="768"/></svg></a>
                   </li>
                 </ul>
               </details>
-            </div>
+            </article>
 
-            <!-- ── Design 5 ── -->
-            <div class="iteration">
-              <h3>Design 5 — E-match Continuity Sensing via 3.3 V Rail</h3>
-              <p>Attempted e-match continuity sensing using the 3.3 V rail and resistors instead of sensing across the PMOS. Problem: the sense signal is LO both when the e-match is connected and when it is not.</p>
-              <img src="../imgs/pyro/design5/schematic-and-test.png" alt="Pyrocircuit Design 5 schematic and test" class="iteration-img" />
+            <article class="iteration" id="design-5">
+              <h3>Design 5 — Sensing from the 3.3 V rail</h3>
+              <p>I tried a resistor network on the 3.3 V rail. The sense signal stayed low both with and without the e-match.</p>
+              <a class="visual" href="../imgs/pyro/design5/sweep.png" target="_blank" rel="noopener" aria-label="Open original Design 5 schematic in a new tab"><svg viewBox="840 208 690 520" aria-hidden="true"><image href="../imgs/pyro/design5/sweep.png" width="1600" height="771" filter="url(#witch-hazel)"/></svg></a>
               <details class="test-details">
-                <summary>View Tests <span class="arrow">→</span></summary>
+                <summary>LTspice plot <span class="arrow">→</span></summary>
                 <ul class="test-list">
                   <li class="test-item">
-                    <p>DC sweep ignite.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design5/test-sweep-ignite.png" alt="DC sweep ignite test" />
-                    </div>
+                    <p>DC sweep of IGNITE with the continuity signal plotted alongside e-match current. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design5/sweep.png" target="_blank" rel="noopener" aria-label="Open original sweep plot in a new tab"><svg viewBox="0 44 799 718" aria-hidden="true"><image href="../imgs/pyro/design5/sweep.png" width="1600" height="771"/></svg></a>
                   </li>
                 </ul>
               </details>
-            </div>
+            </article>
 
-            <!-- ── Design 6 ── -->
-            <div class="iteration">
-              <h3>Design 6 — Added Diode Clamps</h3>
-              <p>Added diode clamps (BAT54) to protect MCU pins from voltage spikes. Moved to KiCad schematic with real component footprints (FD6673BZ PMOS, AO3400A NMOS). Problem: doesn't protect the SENSE_IO pin from 12 V when firing the e-match.</p>
-              <img src="../imgs/pyro/design6/schematic.png" alt="Pyrocircuit Design 6 KiCad schematic" class="iteration-img" />
+            <article class="iteration" id="design-6">
+              <h3>Design 6 — Diode clamps</h3>
+              <p>I added diode clamps, but SENSE_IO was still exposed to 12 V during firing.</p>
+              <a class="visual" href="../imgs/pyro/design6/schematic.png" target="_blank" rel="noopener" aria-label="Open original Design 6 schematic in a new tab"><img src="../imgs/pyro/design6/schematic.png" width="1600" height="951" loading="lazy" alt="" /></a>
+            </article>
+
+            <article class="iteration" id="design-7">
+              <h3>Design 7 — Final schematic</h3>
+              <p>I checked the sense voltage and MCU pin currents with the e-match connected and disconnected. I also simulated the timing of the ARM and IGNITE signals.</p>
+              <a class="visual" href="../imgs/pyro/design7/schematic.png" target="_blank" rel="noopener" aria-label="Open original Design 7 schematic in a new tab"><img src="../imgs/pyro/design7/schematic.png" width="1368" height="824" loading="lazy" alt="" /></a>
               <details class="test-details">
-                <summary>View Tests <span class="arrow">→</span></summary>
+                <summary>LTspice plots (9) <span class="arrow">→</span></summary>
+                <p class="source"><a href="../imgs/pyro/design7/models.png" target="_blank" rel="noopener">View MOSFET model parameters</a></p>
                 <ul class="test-list">
                   <li class="test-item">
-                    <p>No passing tests — SENSE_IO pin overvoltage issue identified.</p>
-                    <span class="pass wip">Issue Found</span>
+                    <p>E-match disconnected at 12 V, before and after the fire command. Sense voltage and diode currents. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design7/disconnected-clamps.png" target="_blank" rel="noopener" aria-label="Open original disconnected clamps plot in a new tab"><svg viewBox="0 39 800 719" aria-hidden="true"><image href="../imgs/pyro/design7/disconnected-clamps.png" width="1600" height="780"/></svg></a>
+                  </li>
+                  <li class="test-item">
+                    <p>E-match and sense voltages for the same disconnected test.</p>
+                    <a class="visual" href="../imgs/pyro/design7/disconnected-voltage.png" target="_blank" rel="noopener" aria-label="Open original disconnected voltage plot in a new tab"><svg viewBox="0 39 799 718" aria-hidden="true"><image href="../imgs/pyro/design7/disconnected-voltage.png" width="1600" height="762"/></svg></a>
+                  </li>
+                  <li class="test-item">
+                    <p>IGNITE below 0.4 V with the battery on. <span class="pass ok">Pass</span></p>
+                    <a class="visual" href="../imgs/pyro/design7/low-input.png" target="_blank" rel="noopener" aria-label="Open original low input plot in a new tab"><svg viewBox="0 40 801 717" aria-hidden="true"><image href="../imgs/pyro/design7/low-input.png" width="1600" height="772"/></svg></a>
+                  </li>
+                  <li class="test-item">
+                    <p>IGNITE at the MCU’s 2.9 V high threshold.</p>
+                    <a class="visual" href="../imgs/pyro/design7/high-input.png" target="_blank" rel="noopener" aria-label="Open original high input plot in a new tab"><svg viewBox="0 39 802 718" aria-hidden="true"><image href="../imgs/pyro/design7/high-input.png" width="1600" height="766"/></svg></a>
+                  </li>
+                  <li class="test-item">
+                    <p>Step input on IGNITE.</p>
+                    <a class="visual" href="../imgs/pyro/design7/ignite-step.png" target="_blank" rel="noopener" aria-label="Open original ignite step plot in a new tab"><svg viewBox="0 39 800 718" aria-hidden="true"><image href="../imgs/pyro/design7/ignite-step.png" width="1600" height="765"/></svg></a>
+                  </li>
+                  <li class="test-item">
+                    <p>Step input on ARM followed by a step on IGNITE.</p>
+                    <a class="visual" href="../imgs/pyro/design7/arm-step.png" target="_blank" rel="noopener" aria-label="Open original arm step plot in a new tab"><svg viewBox="0 39 801 717" aria-hidden="true"><image href="../imgs/pyro/design7/arm-step.png" width="1600" height="765"/></svg></a>
+                  </li>
+                  <li class="test-item">
+                    <p>Voltage traces with the e-match disconnected.</p>
+                    <a class="visual" href="../imgs/pyro/design7/open-voltage.png" target="_blank" rel="noopener" aria-label="Open original open voltage plot in a new tab"><svg viewBox="0 44 801 718" aria-hidden="true"><image href="../imgs/pyro/design7/open-voltage.png" width="1600" height="780"/></svg></a>
+                  </li>
+                  <li class="test-item">
+                    <p>E-match disconnected. MCU pin currents stayed below 8 mA.</p>
+                    <a class="visual" href="../imgs/pyro/design7/open-current.png" target="_blank" rel="noopener" aria-label="Open original open current plot in a new tab"><svg viewBox="0 39 799 720" aria-hidden="true"><image href="../imgs/pyro/design7/open-current.png" width="1600" height="769"/></svg></a>
+                  </li>
+                  <li class="test-item">
+                    <p>E-match connected at nominal thresholds. MCU pin currents stayed below 8 mA.</p>
+                    <a class="visual" href="../imgs/pyro/design7/connected-current.png" target="_blank" rel="noopener" aria-label="Open original connected current plot in a new tab"><svg viewBox="0 33 805 722" aria-hidden="true"><image href="../imgs/pyro/design7/connected-current.png" width="1600" height="762"/></svg></a>
                   </li>
                 </ul>
               </details>
-            </div>
+            </article>
 
-            <!-- ── Design 7 (Final) ── -->
-            <div class="iteration">
-              <h3>Design 7 — Final</h3>
-              <p>Final design with proper e-match continuity sensing, MCU pin protection (BAT54 diode clamps on sense and ignite lines), pullup/pulldown resistors for safe default states, and transient protection capacitors. Uses FD6673BZ PMOS, AO3400A NMOS, and 1812L150/24MR resettable fuse.</p>
-              <img src="../imgs/pyro/design7/schematic.png" alt="Pyrocircuit Design 7 final KiCad schematic" class="iteration-img" />
-              <details class="test-details">
-                <summary>View Tests <span class="arrow">→</span></summary>
-                <ul class="test-list">
+          </div>
+        </section>
 
-                  <li class="test-item">
-                    <p>E-match shorts — check if fuse blows after some time.</p>
-                    <span class="pass wip">In Progress</span>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Check if <code>sense_e</code> can go high without firing the e-match.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-sense-e-high-no-fire.png" alt="sense_e high without firing waveform" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Check if PMOS turns on when +12.6 V is armed and IGNITE is 0. It should not turn on.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-pmos-arm-ignite0.png" alt="PMOS arm test waveform" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Check if IGNITE goes high but ARM is off — pyrocircuit should not fire.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-ignite-hi-arm-off.png" alt="Ignite high ARM off waveform" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Check if a floating IGNITE pin sets off the e-match.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-floating-ignite.png" alt="Floating ignite pin waveform" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Check if pyrocircuit fires correctly when battery sags to 9 V and IGNITE is at its minimum of 2.9 V.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-battery-sag-fire.png" alt="Battery sag 9V fire test waveform" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Worst-case threshold voltages — check if e-match fires correctly with V<sub>arm</sub> = 12 V, IGNITE = 3.3 V.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-worse-case-thresh.png" alt="Worst-case threshold test waveform" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Worst-case thresholds — worse MOSFET thresholds.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-worse-thresh.png" alt="Worse MOSFET threshold test waveform" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Worst-case thresholds — highest battery voltage, lowest logic thresholds.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-highest-batt-lowest-thresh.png" alt="Highest battery lowest threshold test waveform" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>E-match disconnected — before and after fire, battery at 12 V. Verify safe voltages.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-sense-e-no-fire.png" alt="E-match disconnected sense test" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Ignite below 0.4 V with battery on — pyro should not fire.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-ignite-below-04v.png" alt="Ignite below 0.4V test" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Ignite at 2.9 V (MCU GPIO pin high threshold) with battery on.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-ignite-29v-threshold.png" alt="Ignite at 2.9V threshold test" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Inject ignite as a step function — transient response.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-ignite-step-function.png" alt="Ignite step function transient" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>Arm battery (step function), then turn on ignite (step function) — full deployment sequence.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-arm-and-ignite-step.png" alt="Arm and ignite step sequence" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>E-match gone (open circuit) — verify voltages remain safe.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-ematch-gone-voltage.png" alt="E-match gone voltage test" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>E-match gone — currents sunk/sourced by MCU pins &lt; 8 mA.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-ematch-gone-currents.png" alt="E-match gone MCU pin currents" />
-                    </div>
-                  </li>
-
-                  <li class="test-item">
-                    <p>E-match connected, all thresholds average — all currents into MCU pins &lt; 8 mA.</p>
-                    <span class="pass ok">Pass</span>
-                    <div class="test-imgs">
-                      <img src="../imgs/pyro/design7/test-ematch-there-currents.png" alt="E-match connected MCU pin currents" />
-                      <img src="../imgs/pyro/design7/test-worst-thresh-currents.png" alt="Worst threshold MCU pin currents" />
-                    </div>
-                  </li>
-
-                </ul>
-              </details>
-            </div>
-
+        <section class="project-section" id="testbenches">
+          <h2 class="project-section-label">Final design testbenches</h2>
+          <div class="project-section-body">
+            <p>These are simulation results. A pass label means I marked that check as passing in my notes.</p>
+              <ul class="test-list">
+                <li class="test-item">
+                  <p>1. Shorted e-match. I wanted to check how long the fuse took to open. My notes don’t record a result.</p>
+                </li>
+                <li class="test-item">
+                  <p>2. SENSE_E went high without firing the e-match. <span class="pass ok">Pass</span></p>
+                  <a class="visual" href="../imgs/pyro/design7/sense.png" target="_blank" rel="noopener" aria-label="Open original sense plot in a new tab"><svg viewBox="0 40 801 721" aria-hidden="true"><image href="../imgs/pyro/design7/sense.png" width="1600" height="766"/></svg></a>
+                </li>
+                <li class="test-item">
+                  <p>3. The PMOS stayed off with ARM at 12.6 V and IGNITE at 0 V. <span class="pass ok">Pass</span></p>
+                  <a class="visual" href="../imgs/pyro/design7/armed.png" target="_blank" rel="noopener" aria-label="Open original armed plot in a new tab"><svg viewBox="0 68 800 719" aria-hidden="true"><image href="../imgs/pyro/design7/armed.png" width="1600" height="792"/></svg></a>
+                </li>
+                <li class="test-item">
+                  <p>4. IGNITE went high with ARM off. The e-match stayed off. <span class="pass ok">Pass</span></p>
+                  <a class="visual" href="../imgs/pyro/design7/disarmed.png" target="_blank" rel="noopener" aria-label="Open original disarmed plot in a new tab"><svg viewBox="0 39 800 719" aria-hidden="true"><image href="../imgs/pyro/design7/disarmed.png" width="1600" height="760"/></svg></a>
+                </li>
+                <li class="test-item">
+                  <p>5. A floating IGNITE input did not fire the e-match. <span class="pass ok">Pass</span></p>
+                  <a class="visual" href="../imgs/pyro/design7/floating.png" target="_blank" rel="noopener" aria-label="Open original floating plot in a new tab"><svg viewBox="0 40 801 717" aria-hidden="true"><image href="../imgs/pyro/design7/floating.png" width="1600" height="765"/></svg></a>
+                </li>
+                <li class="test-item">
+                  <p>6. Battery sag to 9 V with IGNITE at 2.9 V. <span class="pass ok">Pass</span></p>
+                  <a class="visual" href="../imgs/pyro/design7/sag.png" target="_blank" rel="noopener" aria-label="Open original sag plot in a new tab"><svg viewBox="0 37 801 717" aria-hidden="true"><image href="../imgs/pyro/design7/sag.png" width="1600" height="761"/></svg></a>
+                </li>
+                <li class="test-item">
+                  <p>Additional timing test at 9 V with worst-case thresholds.</p>
+                  <a class="visual" href="../imgs/pyro/design7/thresholds.png" target="_blank" rel="noopener" aria-label="Open original thresholds plot in a new tab"><svg viewBox="0 40 801 717" aria-hidden="true"><image href="../imgs/pyro/design7/thresholds.png" width="1600" height="767"/></svg></a>
+                </li>
+                <li class="test-item">
+                  <p>7. Firing check with ARM at 12 V and IGNITE at 3.3 V under adverse threshold conditions. <span class="pass ok">Pass</span></p>
+                  <a class="visual" href="../imgs/pyro/design7/firing.png" target="_blank" rel="noopener" aria-label="Open original firing plot in a new tab"><svg viewBox="0 39 802 719" aria-hidden="true"><image href="../imgs/pyro/design7/firing.png" width="1600" height="764"/></svg></a>
+                </li>
+                <li class="test-item">
+                  <p>Highest battery voltage and lowest thresholds.</p>
+                  <a class="visual" href="../imgs/pyro/design7/high-battery.png" target="_blank" rel="noopener" aria-label="Open original high battery plot in a new tab"><svg viewBox="0 33 801 717" aria-hidden="true"><image href="../imgs/pyro/design7/high-battery.png" width="1600" height="765"/></svg></a>
+                </li>
+              </ul>
           </div>
         </section>
 

@@ -52,34 +52,21 @@ PETALS.forEach(([left, size, color, dur, delay]) => {
 });
 
 /* ---------- glowberry vines ---------- */
-// [left, height(px), swayDuration, berry offsets(px)]
+// Overlap the transparent ends so each strand hangs continuously.
 const VINES = [
-  ['3%', 320, '7s', [110, 250]],
-  ['9%', 190, '6s', [80]],
-  ['15%', 420, '8.5s', [140, 300, 390]],
-  ['23%', 150, '6.5s', [60]],
-  ['57%', 240, '7.5s', [90, 200]],
-  ['73%', 175, '6.2s', [120]],
-  ['86%', 370, '8.2s', [130, 280]],
-  ['95%', 220, '7.8s', [95, 185]],
+  ['3%', 4, '7s'], ['10%', 2, '6s'], ['17%', 1, '8.5s'],
+  ['29%', 2, '6.5s'], ['49%', 1, '7.5s'], ['64%', 1, '6.2s'],
+  ['84%', 3, '8.2s'], ['95%', 4, '7.8s'],
 ];
-const GREENS = ['#4f7a45', '#5d8c4d', '#3f6638'];
 const vineLayer = document.querySelector('.vines');
-VINES.forEach(([left, height, sway, berries]) => {
-  const vine = el('vine', { left, height: height + 'px', animationDuration: sway });
-  vine.appendChild(el('stem'));
-  let n = 0;
-  for (let y = 18; y < height - 10; y += 22) {
-    const right = n % 2 === 0;
-    vine.appendChild(el('leaf', {
-      top: y + 'px', left: right ? '9px' : '0px',
-      width: right ? '7px' : '6px', background: GREENS[n % 3],
+VINES.forEach(([left, count, sway], index) => {
+  const vine = el('vine', { left, animationDuration: sway, top: -(index * 17 % 64) + 'px' });
+  for (let i = 0; i < count; i++) {
+    vine.appendChild(el('berry', {
+      animationDelay: -(i + index) * .7 + 's',
+      transform: (i + index) % 2 ? 'scaleX(-1)' : 'none',
     }));
-    n++;
   }
-  berries.forEach((top, i) => {
-    vine.appendChild(el('berry', { top: top + 'px', animationDuration: (2.6 + i * 0.5) + 's' }));
-  });
   vineLayer.appendChild(vine);
 });
 
@@ -102,8 +89,8 @@ const AXOLOTL_ART = [
   '.........g.g.g..........',
   '........GGGGGGG.........',
   '.........GGGGG..........',
-  '...F......PPPPPPPPPP....',
-  '..FF....PPPPPPPPPPPPPP..',
+  '..........PPPPPPPPPP....',
+  '........PPPPPPPPPPPPPP..',
   '..FFPPPPPPPPPPPPPEEPPPP.',
   '.FFFPPPPPPPPPPPPWEEPPPPP',
   'FFFFLLLLLLLLLLLLLLLLLPPD',
@@ -120,18 +107,19 @@ const SHARED = {
   S: '#b9c2c8', s: '#7d878e', i: '#4d5a62', A: '#58c8c0', '.': 'transparent',
 };
 const PAINT = { ...PINK, ...SHARED };
-// [top, pixelSize, swimDuration, delay, bobDuration, palette]
+// [pixelSize, bobDuration, palette, speed(px/sec)]
 const AXOLOTLS = [
-  ['0px', '9px', '26s', '0s', '3.2s', PINK],
-  ['96px', '7px', '34s', '6s', '4.1s', BLUE],
-  ['48px', '8px', '30s', '3s', '4.8s', PURPLE],
+  ['9px', '3.2s', PINK, 42],
+  ['7px', '4.1s', BLUE, 55],
+  ['8px', '4.8s', PURPLE, 38],
 ];
 
 const swimLayer = document.querySelector('.swimmers');
 const swimmerPalettes = new Map();
-AXOLOTLS.forEach(([top, px, dur, delay, bob, pal]) => {
+const critters = [];
+AXOLOTLS.forEach(([px, bob, pal, speed]) => {
   const map = { ...pal, ...SHARED };
-  const swimmer = el('swimmer', { top, animationDuration: dur, animationDelay: delay });
+  const swimmer = el('swimmer');
   const bobber = el('bobber', { animationDuration: bob });
   const sprite = el('sprite');
   sprite.style.setProperty('--px', px);
@@ -144,7 +132,95 @@ AXOLOTLS.forEach(([top, px, dur, delay, bob, pal]) => {
   swimmer.appendChild(bobber);
   swimLayer.appendChild(swimmer);
   swimmerPalettes.set(swimmer, map);
+
+  const w = 24 * parseFloat(px);
+  const h = AXOLOTL_ART.length * parseFloat(px);
+  const x = Math.random() * 60;
+  const y = Math.random() * 60;
+  critters.push({
+    el: swimmer, w, h, speed,
+    x, y, targetX: x, targetY: y, facing: Math.random() < 0.5 ? -1 : 1,
+  });
 });
+
+/* ---------- free-roaming swim: steer toward a random waypoint each
+   critter picks, and push apart on overlap so no two ever occupy the
+   same space ---------- */
+function pickWaypoint(c, boundsW, boundsH) {
+  c.targetX = Math.random() * Math.max(1, boundsW - c.w);
+  c.targetY = Math.random() * Math.max(1, boundsH - c.h);
+}
+
+function resolveOverlaps(list) {
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      const overlapY = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      if (overlapX > 0 && overlapY > 0) {
+        if (overlapX < overlapY) {
+          const push = overlapX / 2 + 1;
+          if (a.x < b.x) { a.x -= push; b.x += push; } else { a.x += push; b.x -= push; }
+        } else {
+          const push = overlapY / 2 + 1;
+          if (a.y < b.y) { a.y -= push; b.y += push; } else { a.y += push; b.y -= push; }
+        }
+      }
+    }
+  }
+}
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+{
+  const boundsW = swimLayer.clientWidth || 600;
+  const boundsH = swimLayer.clientHeight || 260;
+  critters.forEach((c) => pickWaypoint(c, boundsW, boundsH));
+  // settle initial placement apart before the first paint
+  for (let i = 0; i < 8; i++) resolveOverlaps(critters);
+  critters.forEach((c) => {
+    c.x = Math.min(Math.max(c.x, 0), Math.max(0, boundsW - c.w));
+    c.y = Math.min(Math.max(c.y, 0), Math.max(0, boundsH - c.h));
+    c.el.style.transform = `translate(${c.x}px, ${c.y}px) scaleX(${c.facing})`;
+  });
+}
+
+if (!reduceMotion) {
+  let lastTime = null;
+  const tick = (now) => {
+    if (lastTime == null) lastTime = now;
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    const boundsW = swimLayer.clientWidth || 600;
+    const boundsH = swimLayer.clientHeight || 260;
+
+    critters.forEach((c) => {
+      const dx = c.targetX - c.x;
+      const dy = c.targetY - c.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 16) {
+        pickWaypoint(c, boundsW, boundsH);
+        return;
+      }
+      const vx = (dx / dist) * c.speed;
+      const vy = (dy / dist) * c.speed;
+      c.x += vx * dt;
+      c.y += vy * dt;
+      if (Math.abs(vx) > 2) c.facing = vx < 0 ? -1 : 1;
+    });
+
+    resolveOverlaps(critters);
+
+    critters.forEach((c) => {
+      c.x = Math.min(Math.max(c.x, 0), Math.max(0, boundsW - c.w));
+      c.y = Math.min(Math.max(c.y, 0), Math.max(0, boundsH - c.h));
+      c.el.style.transform = `translate(${c.x}px, ${c.y}px) scaleX(${c.facing})`;
+    });
+
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
 
 /* ---------- bucket: click to scoop / release an axolotl ---------- */
 const BUCKET_EMPTY = [
@@ -157,7 +233,6 @@ const BUCKET_FULL = [
 ];
 
 const bucket = document.querySelector('.bucket');
-const bucketLabel = document.querySelector('.bucket-label');
 let caught = false;
 let caughtSwimmer = null;
 
@@ -169,9 +244,7 @@ function paintBucket() {
     cell.style.background = paint[ch];
     bucket.appendChild(cell);
   }));
-  bucketLabel.textContent = caught
-    ? 'bucket of axolotl — click to release'
-    : 'click the bucket to scoop one up';
+  bucket.setAttribute('aria-label', caught ? 'Release the axolotl' : 'Scoop an axolotl');
 }
 
 bucket.addEventListener('click', () => {
